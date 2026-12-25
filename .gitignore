@@ -1,0 +1,8 @@
+# native mac shell (web-only repo)
+relay-mac/
+
+# macOS cruft
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes

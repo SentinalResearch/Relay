@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relay</title>
+  <meta name="description" content="Every model on every machine, in one conversation.">
+  <link rel="icon" href="assets/favicon-relay.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=30" />
+</head>
+<body>
+  <div class="app">
+    <!-- ============ TOP BAR — everything lives up here ============ -->
+    <main class="chat">
+      <div class="chat-body">
+        <!-- 70% — the continuous conversation canvas -->
+        <div class="chat-main">
+          <!-- Live island — belongs to the chat column, not the rail -->
+          <header class="topbar">
+            <a class="logo" href="index.html" aria-label="Relay home">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 22L13.5 2" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/><circle cx="18" cy="18.5" r="3.4" fill="var(--acc)"/></svg>
+              <span class="logo-text">Relay</span>
+            </a>
+
+            <!-- Tabs — one per open chat -->
+            <div class="tabs" id="tabs" role="tablist" aria-label="Open chats"></div>
+            <button class="tab-new" id="tabNewBtn" title="New tab" aria-label="New tab">+</button>
+
+            <!-- Live island status — morphs in while the model works -->
+            <div class="island-status" id="islandStatus" aria-live="polite">
+              <span class="island-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="island-label mono" id="islandLabel">idle</span>
+              <span class="island-tok mono" id="islandTok"></span>
+            </div>
+          </header>
+
+          <div class="messages" id="messages"></div>
+
+          <!-- Landing — centered editorial intro -->
+          <section class="landing" id="landing">
+            <div class="landing-inner">
+              <p class="eyebrow mono">Local-first · Private</p>
+              <h1>Start a<br />conversation<span class="accent">.</span></h1>
+              <p class="sub">Every model on every machine, in one conversation.</p>
+
+              <div class="suggestions">
+                <button class="suggestion"><span class="num mono">01</span>Summarise today's logs</button>
+                <button class="suggestion"><span class="num mono">02</span>Draft a commit message for my changes</button>
+                <button class="suggestion"><span class="num mono">03</span>Explain a transformer, briefly</button>
+                <button class="suggestion"><span class="num mono">04</span>Quiz me on shell one-liners</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 30% — rail header, thinking feed, meters, and the composer -->
+        <aside class="rail">
+          <div class="rail-header">
+            <div class="history-picker" id="historyPicker">
+              <button class="topbar-btn mono" id="historyBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span>History</span>
+                <svg class="caret" width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M1 1l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              </button>
+              <div class="history-menu" id="historyMenu" role="listbox" hidden></div>
+            </div>
+            <div class="topbar-right">
+              <div class="theme-toggle" role="group" aria-label="Theme">
+                <button type="button" data-theme-pick="light" aria-pressed="false">Light</button>
+                <button type="button" data-theme-pick="dark" aria-pressed="false">Dark</button>
+              </div>
+              <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">
+                <span class="mono-btn">Settings</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="rail-thinking">
+            <div class="rail-label mono">
+              <span id="railLabel">Thinking</span>
+              <span class="rail-thought-dot" id="railDot" hidden></span>
+              <button class="rail-focus-close mono" id="railFocusClose" hidden title="Back to the live feed">✕ close</button>
+            </div>
+            <div class="rail-thoughts mono" id="railThoughts">Reasoning models project their thoughts here, live.</div>
+          </div>
+
+          <div class="rail-meters">
+            <div class="rail-label mono">Context</div>
+            <div class="meter-row">
+              <div class="meter-bar"><span id="ctxBar"></span></div>
+              <span class="meter-label mono" id="ctxMeterLabel">idle</span>
+            </div>
+            <div class="rail-stats mono">
+              <div><span>tokens ≈</span><b id="statTok">0</b></div>
+              <div><span>messages</span><b id="statMsgs">0</b></div>
+              <div><span>window</span><b id="statWin">20</b></div>
+            </div>
+            <div class="rail-label mono run-label">Last run</div>
+            <div class="rail-stats mono">
+              <div><span>tok/s</span><b id="statTps">–</b></div>
+              <div><span>first tok</span><b id="statTtft">–</b></div>
+              <div><span>total</span><b id="statTotal">–</b></div>
+              <div><span>prompt</span><b id="statPrompt">–</b></div>
+              <div><span>thoughts</span><b id="statThoughts">–</b></div>
+              <div><span>ms/tok</span><b id="statMstok">–</b></div>
+            </div>
+            <div class="rail-label mono run-label">Model</div>
+            <div class="rail-model mono" id="railModelPicker">
+              <button class="rail-model-btn" id="railModelBtn" title="Switch model" aria-haspopup="listbox" aria-expanded="false">
+                <span id="railModelLabel">demo</span>
+              </button>
+              <div class="model-picker-menu rail-model-menu" id="railModelMenu" role="listbox" hidden></div>
+            </div>
+            <div class="rail-runtime mono" id="railRuntime" hidden>
+              <div class="rail-runtime-sub" id="railRuntimeSub"></div>
+            </div>
+          </div>
+
+          <footer class="composer" id="composerBar">
+            <div class="composer-box">
+              <textarea id="input" class="input" rows="1" placeholder="Ask anything…" aria-label="Message"></textarea>
+              <div class="composer-row">
+                <button class="send-btn" id="sendBtn" title="Send" aria-label="Send">
+                  <svg class="icon-send" width="15" height="15" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 11.5V2.5M7 2.5L3 6.5M7 2.5l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <svg class="icon-stop" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="currentColor"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="composer-hint mono">Enter to send · Shift+Enter newline · <span id="modeHint">demo</span></div>
+          </footer>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">Settings<span class="accent">.</span></h2>
+      <p class="modal-sub">Connect any OpenAI-compatible endpoint — Ollama, LM Studio, vLLM. Leave blank for demo mode.</p>
+
+      <button class="detect-btn" id="autoDetectBtn">Auto-detect local servers</button>
+      <div class="detect-status mono" id="detectStatus" hidden></div>
+
+      <label class="field">
+        <span class="mono">API Base URL</span>
+        <input type="text" id="apiUrl" placeholder="http://localhost:11434/v1/chat/completions" />
+      </label>
+      <label class="field">
+        <span class="mono">API Key <em>optional</em></span>
+        <input type="password" id="apiKey" placeholder="sk-…" />
+      </label>
+      <label class="field">
+        <span class="mono">Model <em>optional</em></span>
+        <input type="text" id="apiModel" list="modelOptions" placeholder="llama3.2, granite4.2:3b…" />
+        <datalist id="modelOptions"></datalist>
+      </label>
+      <label class="field">
+        <span class="mono">Context <em>messages sent per request</em></span>
+        <input type="number" id="ctxLen" min="2" max="200" step="2" value="20" />
+      </label>
+
+      <div class="modal-actions">
+        <button class="btn ghost" id="settingsCancel">Cancel</button>
+        <button class="btn primary" id="settingsSave">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="markdown.js?v=2"></script>
+  <script src="app.js?v=21"></script>
+</body>
+</html>

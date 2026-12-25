@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay — every model on every machine, in one conversation</title>
+<meta name="description" content="A local-first chat interface for your own AI models. Auto-discovers Ollama and LM Studio. Streams beautifully. Coming soon.">
+<link rel="canonical" href="https://sentinalresearch.com/relay.html">
+<meta property="og:title" content="Relay — every model on every machine, in one conversation">
+<meta property="og:description" content="A local-first chat interface for your own AI models. Auto-discovers Ollama and LM Studio.">
+<meta property="og:url" content="https://sentinalresearch.com/relay.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f6f2">
+<link rel="icon" href="assets/favicon-relay.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.u:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:2px solid #3d5afe;outline-offset:2px}
+.two{display:grid;grid-template-columns:7fr 5fr;gap:24px;align-items:end}
+.blend{-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
+@media(max-width:860px){.two{grid-template-columns:1fr}.hide-s{display:none!important}}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-tpl">
+<div style="background: {{bg}}; color: {{t1}}; font-family: Archivo, system-ui, sans-serif; font-size: 15px; line-height: 1.45; font-variant-numeric: tabular-nums; overflow-x: clip; transition: background .5s, color .5s">
+<section style="position: relative; height: 760px; overflow: hidden">
+<div aria-hidden="true" class="blend" style="position: absolute; left: 46%; right: 5%; top: 110px; padding: 30px 24px; opacity: {{fadeB}}; transition: opacity 1s">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 26px 74px minmax(0, 1fr); gap: 12px; align-items: baseline; height: 52px; border-bottom: 1px solid {{line}}; font: 400 14px/1.4 'JetBrains Mono', monospace; color: {{r.fg}}"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{r.c}}; box-shadow: 0 0 10px {{r.c}}; align-self: center"></span><span style="color: {{r.nc}}; font-size: 12px">{{r.n}}</span><span style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{{r.x}}<sc-if value="{{r.caret}}"><span style="color: {{acc}}">▍</span></sc-if></span></div>
+</sc-for>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 50%, {{bg}} 90%), linear-gradient(90deg, {{bg}} 0, transparent 7%, transparent 93%, {{bg}} 100%)"></div>
+<nav aria-label="Main" style="position: absolute; left: 32px; top: 28px; z-index: 2; display: flex; flex-direction: column; gap: 10px; opacity: {{fadeA}}; transition: opacity .8s"><a href="index.html" aria-label="Relay home" style="display: inline-flex; width: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 22L13.5 2" stroke="{{t1}}" stroke-width="3.4" stroke-linecap="square"></path><circle cx="18" cy="18.5" r="3.4" fill="{{acc}}"></circle></svg></a><span style="display: flex; flex-direction: column; font-weight: 600; font-size: 14px; line-height: 21px"><a class="u" href="chat.html" style="color: {{t1}}">Chat</a><a class="u" href="https://sentinalresearch.com" style="color: {{t2}}">Sentinal Research</a><a class="u" href="https://github.com/SentinalResearch" style="color: {{t2}}">GitHub</a></span></nav>
+<div role="group" aria-label="Theme" style="position: absolute; right: 32px; top: 28px; z-index: 2; display: flex; gap: 16px; font: 400 12px/1 'JetBrains Mono', monospace; opacity: {{fadeA}}; transition: opacity .8s"><sc-for list="{{themes}}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="all: unset; cursor: pointer; min-height: 32px; display: flex; align-items: center; gap: 7px; color: {{o.fg}}"><i style="display: block; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid {{o.ring}}"></i>{{o.t}}</button></sc-for></div>
+<div class="hide-s" style="position: absolute; right: 32px; bottom: 40px; width: 300px; display: flex; flex-direction: column; gap: 8px; opacity: {{fadeB}}; transition: opacity 1s; z-index: 1"><span style="font: 400 11px/16px 'JetBrains Mono', monospace; color: {{t3}}">NOW RUNNING · FROM THE COSMIC CHAT BUILD</span><p style="margin: 0; font-size: 13px; line-height: 18px; color: {{t2}}">Every model on every machine, in one conversation. A local-first chat interface for your own AI models.</p><a class="u" href="chat.html" style="font-weight: 600; font-size: 13px">Open Relay →</a></div>
+<h1 aria-label="Relay" style="position: absolute; left: 28px; bottom: 28px; margin: 0; font-weight: 800; font-size: clamp(84px, 13vw, 200px); line-height: 0.86; letter-spacing: -0.06em">
+<span style="display: block; overflow: hidden; padding-bottom: .06em"><span aria-hidden="true" style="display: flex; align-items: center; gap: .12em; transform: translateY({{l1}}); transition: transform 1.1s cubic-bezier(.2,.8,.2,1)"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width: .7em; height: .7em; flex: none"><path d="M5 22L13.5 2" stroke="{{t1}}" stroke-width="3.4" stroke-linecap="square"></path><circle cx="18" cy="18.5" r="3.4" fill="{{acc}}" style="transform-origin: 18px 18.5px; transform: scale({{dot}}); transition: transform .6s cubic-bezier(.3,1.6,.5,1)"></circle></svg>Relay</span></span></h1>
+</section>
+
+<section data-scene="a" style="padding: 120px 32px 40px">
+<div class="two" style="align-items: start">
+<h2 style="margin: 0 0 -.12em; padding-bottom: .12em; overflow: hidden; font-weight: 700; font-size: clamp(48px, 6vw, 96px); line-height: 0.9; letter-spacing: -0.055em"><span style="display: block; transform: translateY({{aY}}); transition: transform 1s cubic-bezier(.2,.8,.2,1)">What it does<span style="color: {{acc}}">.</span></span></h2>
+<div style="display: flex; flex-direction: column; gap: 16px; padding-top: 10px; opacity: {{aO}}; transition: opacity 1s .2s"><div style="display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid {{line}}"><span style="font: 400 11px/16px 'JetBrains Mono', monospace; color: {{t3}}; padding-top: 6px">01</span><span><b style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Discover</b><br><span style="font-size: 14px; color: {{t2}}">Ollama and LM Studio on your network, found automatically. No config, no keys.</span></span></div><div style="display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid {{line}}"><span style="font: 400 11px/16px 'JetBrains Mono', monospace; color: {{t3}}; padding-top: 6px">02</span><span><b style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Stream</b><br><span style="font-size: 14px; color: {{t2}}">Tokens arrive live, each model wearing its own planet.</span></span></div><div style="display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid {{line}}"><span style="font: 400 11px/16px 'JetBrains Mono', monospace; color: {{t3}}; padding-top: 6px">03</span><span><b style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Keep</b><br><span style="font-size: 14px; color: {{t2}}">Conversations live in your browser. Reload, switch models, come back — it's all still there.</span></span></div><div style="display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid {{line}}"><span style="font: 400 11px/16px 'JetBrains Mono', monospace; color: {{t3}}; padding-top: 6px">04</span><span><b style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Own</b><br><span style="font-size: 14px; color: {{t2}}">Nothing leaves the machine. The models are yours, and so are the words.</span></span></div></div>
+</div>
+</section>
+
+<section data-scene="b" style="padding: 120px 32px 160px">
+<div class="two" style="align-items: start">
+<h2 style="margin: 0 0 -.12em; padding-bottom: .12em; overflow: hidden; font-weight: 700; font-size: clamp(48px, 6vw, 96px); line-height: 0.9; letter-spacing: -0.055em"><span style="display: block; transform: translateY({{bY}}); transition: transform 1s cubic-bezier(.2,.8,.2,1)">Where it runs<span style="color: {{acc}}">.</span></span></h2>
+<div style="display: flex; flex-direction: column; gap: 16px; padding-top: 10px; opacity: {{bO}}; transition: opacity 1s .2s"><p style="margin: 0; font-size: 19px; line-height: 1.35; font-weight: 500">On your own machines, in any browser. Open a tab, pick a planet, and talk to the models you already run.</p><a class="u" href="chat.html" style="font-weight: 600">Open Relay →</a></div>
+</div>
+</section>
+
+<footer style="padding: 0 32px 32px; display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap">
+<span style="font-weight: 700; font-size: 32px; letter-spacing: -0.04em">Private by design<span style="color: {{acc}}">.</span></span>
+<span style="display: flex; gap: 12px; flex-wrap: wrap; font: 400 12px/18px 'JetBrains Mono', monospace; color: {{t2}}"><a class="u" href="https://sentinalresearch.com">sentinalresearch.com</a><a class="u" href="https://github.com/SentinalResearch">github.com/SentinalResearch</a><span style="word-spacing: -0.35em">© 2026 Sentinal Research</span></span>
+</footer>
+</div>
+</template>
+<script src="assets/dc-lite.js"></script>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { k: 0, theme: null, seen: {} }; }
+  componentDidMount() {
+    this.rm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const all = { a: 1, b: 1 };
+    if (this.rm) { this.setState({ k: 400, seen: all }); return; }
+    this.i = setInterval(() => this.setState({ k: this.state.k + 1 }), 60);
+    if (typeof IntersectionObserver === 'function') {
+      this.io = new IntersectionObserver((es) => {
+        const seen = { ...this.state.seen };
+        es.forEach((e) => { if (e.isIntersecting) seen[e.target.getAttribute('data-scene')] = 1; });
+        this.setState({ seen });
+      }, { threshold: 0.25 });
+      this.t = setTimeout(() => document.querySelectorAll('[data-scene]').forEach((el) => this.io.observe(el)), 50);
+    } else this.setState({ seen: all });
+  }
+  componentWillUnmount() { clearInterval(this.i); clearTimeout(this.t); if (this.io) this.io.disconnect(); }
+  renderVals() {
+    const k = this.state.k, seen = this.state.seen, rm = this.rm;
+    const theme = this.state.theme || this.props.theme || 'light', L = theme === 'light';
+    const C = L
+      ? { bg: '#f7f6f2', t1: '#0a0a0a', t2: '#4a4a46', t3: '#5e5e5a', line: '#d9d8d2', acc: '#2a44e0' }
+      : { bg: '#0a0a0a', t1: '#f2f2f0', t2: '#a6a6a2', t3: '#8a8a86', line: '#262626', acc: '#3d5afe' };
+    const themes = [['light', 'Light'], ['dark', 'Dark']].map(([v, t]) => ({ t, on: v === theme ? 'true' : 'false', fg: v === theme ? C.t1 : C.t3, ring: v === theme ? C.acc : C.t3, pick: () => this.setState({ theme: v }) }));
+    const base = { ...C, themes, fadeA: k >= 16 ? '1' : '0', fadeB: k >= 24 ? '1' : '0', l1: k >= 3 ? '0%' : '105%', dot: k >= 22 ? '1' : '0' };
+
+    // A looping, streaming conversation — the product's own demo, live in the hero.
+    const script = [
+      { you: 1, n: 'you', c: C.t3, x: 'what is running on this machine?', t: 20 },
+      { n: 'aurora', c: '#5b8afe', x: 'Ollama is up — seven models ready, all local.', t: 66 },
+      { you: 1, n: 'you', c: C.t3, x: 'talk to the smallest one', t: 18 },
+      { n: 'pulsar', c: '#e87aa4', x: 'I am small, I am fast, and I never leave this machine.', t: 62 }
+    ];
+    const TOTAL = script.reduce((a, s) => a + s.t, 0) + 40;
+    const kk = rm ? 90 : k % TOTAL;
+    let acc = 0; const all = [];
+    for (const s of script) {
+      const start = acc; acc += s.t;
+      if (kk < start) break;
+      const active = kk < acc;
+      const chars = s.you ? s.x.length : Math.max(1, Math.floor(((kk - start) / s.t) * s.x.length));
+      all.push({ n: s.n, x: s.x.slice(0, chars), c: s.c, nc: s.you ? C.t3 : C.t1, fg: s.you ? C.t2 : C.t1, caret: active && !s.you ? 'true' : 'false' });
+    }
+    const rows = all.slice(-4);
+    while (rows.length < 4) rows.unshift({ n: '', x: '', c: 'transparent', nc: C.t3, fg: C.t2, caret: 'false' });
+    return { ...base, rows, aY: seen.a ? '0%' : '100%', aO: seen.a ? '1' : '0', bY: seen.b ? '0%' : '100%', bO: seen.b ? '1' : '0' };
+  }
+}
+DC.mount(Component, { theme: 'light' });
+</script>
+</body>
+</html>
