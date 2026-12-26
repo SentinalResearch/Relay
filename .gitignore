@@ -6,3 +6,9 @@ relay-mac/
 ._*
 .Spotlight-V100
 .Trashes
+# native apps: generated output and downloaded engines
+apple/build/
+apple/*.xcodeproj/
+apple/**/.build/
+.swiftpm/
+xcuserdata/

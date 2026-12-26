@@ -47,6 +47,72 @@ endpoint in **Settings**.
 - **Light & dark themes**, hairline scrollbars, and a design that stays out
   of the way
 
+## Mac and iPhone apps
+
+`apple/` holds the native version: a Mac app with two modes, and an iPhone
+companion.
+
+- **Chat** talks straight to Ollama, LM Studio or any OpenAI-compatible server
+- **Code** is an agent that reads, edits and runs things in a folder you pick.
+  It is powered by an unmodified [OpenCode](https://github.com/anomalyco/opencode)
+  engine bundled in the app, and asks before it changes anything
+- Type **/** for commands: `/compact`, `/model`, `/remember`, `/find` and more in
+  Chat; `/plan`, `/review`, `/test`, `/undo` and OpenCode's own in Code
+- **Steer while it works.** Type at any time: a message can go in now or wait
+  until it is done. Option-Return picks the other one. Waiting messages can be
+  sent early, edited or removed, and nothing goes by itself after you press Stop
+- **Live cards** show tables of numbers as charts, task lists you can tick off,
+  edits, running commands with their output, test results and the run so far
+- **A browser beside the conversation** that you and the agent share. It can open
+  a page, read it, click, type and see its errors. It asks first, one site at a
+  time, and can't wander to another. Each session's browser is apart from Safari
+  and forgets its sign-ins when the tab closes. Take over whenever you like
+- **Local sites open by themselves.** When the agent starts a server on your Mac,
+  its page appears in the preview once it answers. It never replaces a page you
+  have open, and a preview you closed stays closed
+- **Test runs in the browser.** Type `/try signing up works on desktop and phone`
+  and the agent writes a short list of checks, tries each one on your site while
+  you watch, and shows what passed and failed with a picture of every step. You
+  allow the site once per run. "Fix this" changes the code and runs them again
+- **Long commands** such as training, builds and downloads show a progress bar,
+  the time left, and the latest loss and accuracy. The chat box keeps them in
+  view after the agent has moved on, even if the output goes through `tail`, on the phone too, and you can stop one there
+- **One calm place.** The left side of a session is only the conversation, with
+  finished steps folded into one line. What is running, what needs your OK and
+  what is lined up next all sit in the chat box on the right
+- **Long chats** are sent whole until they near what the model can hold, then the
+  older part is summarised. You can read the summary; nothing is deleted
+- **Accept edits** lets it change files in the folder without asking. Files it
+  only reaches through a link, `.env` files, `.git` and OpenCode's own settings
+  still ask, and so does every command
+- **Server keys** stay in Relay. The code engine reaches a server that needs a key
+  through Relay, so commands the agent runs can't read it
+- **Undo** takes back an agent's last request and the files it changed, in folders
+  that use git. Without git only the conversation goes back
+- **Quick Ask** answers a question from any app: press Control-Option-R or use the
+  menu bar
+- **System Health** shows what's running. A new engine is downloaded beside the
+  current one, verified, and tried on a copy of your data. You see the effect
+  first, then switch, and can go back
+- **iPhone** pairs by QR code over an encrypted direct link. The Mac does the
+  work; the phone follows along, sends messages, and approves or denies edits
+  or lets a session accept them. Rename, pin, delete, edit, export, `/` commands
+  and a chat's instructions work from the phone too, once both apps are updated.
+  In a code session on the Mac you can also watch the agent's browser, take it
+  over by touch, and go through the pictures of a test run
+
+Needs an Apple silicon Mac on macOS 15 (iPhone on iOS 18), Xcode, and
+[XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+```sh
+apple/scripts/fetch-engine.sh   # OpenCode, checked against a pinned checksum
+apple/scripts/make-dmg.sh       # apple/build/Relay-1.0.0.dmg
+```
+
+To work on it, run `xcodegen` in `apple/` and open `Relay.xcodeproj`. Tests:
+`swift test` in `apple/RelayKit` (the update tests need engines 2.6.6 and 2.6.7
+in `apple/build/engines`).
+
 ## Files
 
 ```

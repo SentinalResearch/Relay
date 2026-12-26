@@ -1,0 +1,90 @@
+name: Relay
+options:
+  bundleIdPrefix: com.sentinalresearch
+  deploymentTarget: { macOS: "15.0", iOS: "18.0" }
+  createIntermediateGroups: true
+configFiles: { Debug: engine.xcconfig, Release: engine.xcconfig }
+packages:
+  RelayKit: { path: RelayKit }
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+targets:
+  Relay:
+    type: application
+    platform: macOS
+    sources: [RelayMac]
+    dependencies:
+      - { package: RelayKit, product: RelayCore }
+      - { package: RelayKit, product: RelayUI }
+      - { package: RelayKit, product: RelayHost }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sentinalresearch.relay
+        ENABLE_HARDENED_RUNTIME: YES
+        ARCHS: arm64
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+    info:
+      path: RelayMac/Info.plist
+      properties:
+        CFBundleDisplayName: Relay
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.developer-tools
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSHumanReadableCopyright: © 2026 Sentinal Research
+        RelayEngineVersion: $(ENGINE_VERSION)
+        NSLocalNetworkUsageDescription: Relay talks to your paired iPhone and to model servers on your network.
+        # Model servers often have no https. Adding NSAllowsLocalNetworking here would switch this off again.
+        NSAppTransportSecurity: { NSAllowsArbitraryLoads: true }
+    postBuildScripts:
+      - name: Embed engine
+        basedOnDependencyAnalysis: false
+        script: |
+          set -eu
+          src="$SRCROOT/build/engines/$ENGINE_VERSION/opencode"
+          [ -x "$src" ] || { echo "error: engine $ENGINE_VERSION is missing. Run apple/scripts/fetch-engine.sh"; exit 1; }
+          dst="$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Helpers"
+          mkdir -p "$dst"
+          # Copied as published, so OpenCode's own signature stays intact.
+          cmp -s "$src" "$dst/opencode" || ditto "$src" "$dst/opencode"
+          cp "$SRCROOT/THIRD_PARTY_NOTICES.txt" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/"
+  RelayPhone:
+    type: application
+    platform: iOS
+    sources: [RelayPhone]
+    dependencies:
+      - { package: RelayKit, product: RelayCore }
+      - { package: RelayKit, product: RelayUI }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sentinalresearch.relay.phone
+        PRODUCT_NAME: Relay
+        PRODUCT_MODULE_NAME: RelayPhone
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: RelayPhone/Info.plist
+      properties:
+        CFBundleDisplayName: Relay
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: { UIColorName: LaunchBackground }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSCameraUsageDescription: Relay uses the camera to scan the pairing code on your Mac.
+        NSLocalNetworkUsageDescription: Relay connects to your Mac and to model servers on your network.
+        # Model servers at home rarely have certificates.
+        # Model servers often have no https. Adding NSAllowsLocalNetworking here would switch this off again.
+        NSAppTransportSecurity: { NSAllowsArbitraryLoads: true }
+        # Shows Relay's own folder in the Files app, so projects can be put there.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleURLTypes: [{ CFBundleURLName: com.sentinalresearch.relay.pair, CFBundleURLSchemes: [relay] }]
+schemes:
+  Relay: { build: { targets: { Relay: all } }, run: { config: Debug } }
+  RelayPhone: { build: { targets: { RelayPhone: all } }, run: { config: Debug } }
