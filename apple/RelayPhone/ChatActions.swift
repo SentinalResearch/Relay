@@ -10,20 +10,22 @@ import SwiftUI
     /// False if it couldn't be asked for.
     @discardableResult func make(_ c: Change, to id: String, at p: Place) -> Bool {
         if p == .phone { store.apply(c, to: id); return true }
-        return link.send(.change(conversationID: id, c))
+        return c == .delete ? link.delete(id) : link.send(.change(conversationID: id, c))
     }
+    /// Deleting doesn't need the Mac right away.
+    func canDelete(_ p: Place) -> Bool { p == .phone || link.canDelete }
 }
 
 /// The parts of a conversation's menu that work for any of them.
 struct FilingButtons: View {
-    var pinned: Bool, ready: Bool
+    var pinned: Bool, ready: Bool, deletes: Bool
     var rename: () -> Void, pin: (Bool) -> Void, delete: () -> Void
     var body: some View {
         Group {
             Button("Rename…", systemImage: "pencil", action: rename)
             Button(pinned ? "Unpin" : "Pin to Top", systemImage: pinned ? "pin.slash" : "pin") { pin(!pinned) }
-            Button("Delete…", systemImage: "trash", role: .destructive, action: delete)
         }.disabled(!ready)
+        Button("Delete…", systemImage: "trash", role: .destructive, action: delete).disabled(!deletes)
     }
 }
 
@@ -38,6 +40,7 @@ private struct FilingDialogs: ViewModifier {
     @Binding var deleting: Filing?
     var change: (Change, Filing) -> Void
     @State private var name = ""
+    @Environment(PhoneLink.self) private var link
     func body(content: Content) -> some View {
         content
             .alert("Rename", isPresented: .init(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), presenting: renaming) { f in
@@ -49,7 +52,7 @@ private struct FilingDialogs: ViewModifier {
             .alert("Delete “\(deleting?.title ?? "")”?", isPresented: .init(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { f in
                 Button("Delete", role: .destructive) { change(.delete, f) }
                 Button("Cancel", role: .cancel) {}
-            } message: { f in Text(f.place == .mac ? "It will be deleted from your Mac too. This can’t be undone." : "This can’t be undone.") }
+            } message: { f in Text(f.place == .phone ? "This can’t be undone." : link.canChange ? "It will be deleted from your Mac too. This can’t be undone." : "Your Mac isn’t connected. It will be deleted there the next time it is, unless it’s used there first.") }
     }
 }
 

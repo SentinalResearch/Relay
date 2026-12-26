@@ -22,7 +22,7 @@ struct HomeView: View {
     @State private var drag: CGFloat = 0
 
     private var items: [IndexItem] {
-        (link.state.conversations.map { IndexItem(place: .mac, summary: $0) } + store.conversations.values.map { IndexItem(place: .phone, summary: store.summary($0)) })
+        (link.conversations.map { IndexItem(place: .mac, summary: $0) } + store.conversations.values.map { IndexItem(place: .phone, summary: store.summary($0)) })
             .sorted { $0.summary.updated > $1.summary.updated }
     }
     private var waiting: Set<String> { Set(link.state.approvals.map(\.threadID) + link.state.questions.map(\.threadID) + store.approvals.map(\.threadID)) }

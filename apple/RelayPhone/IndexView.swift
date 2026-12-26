@@ -186,16 +186,17 @@ struct IndexView: View {
     private func row(_ i: IndexItem, folder: Bool = false) -> some View {
         Button { pick(i) } label: { entry(i.summary.title, folder && i.summary.mode == .code ? "In \(name(key(i)))" : nil, detail(i), i, asks: waiting.contains(i.id)) }.buttonStyle(.plain)
             .swipeActions(allowsFullSwipe: false) {
+                // Not marked destructive: that would take the row away before anyone has said yes.
+                if deletes(i) { Button("Delete") { deleting = filing(i) }.tint(.red) }
                 if ready(i) {
-                    // Not marked destructive: that would take the row away before anyone has said yes.
-                    Button("Delete") { deleting = filing(i) }.tint(.red)
                     Button(i.summary.pinned == true ? "Unpin" : "Pin") { change(.pin(i.summary.pinned != true), filing(i)) }.tint(Theme.acc)
                 }
             }
-            .contextMenu { FilingButtons(pinned: i.summary.pinned == true, ready: ready(i)) { renaming = filing(i) } pin: { change(.pin($0), filing(i)) } delete: { deleting = filing(i) } }
+            .contextMenu { FilingButtons(pinned: i.summary.pinned == true, ready: ready(i), deletes: deletes(i)) { renaming = filing(i) } pin: { change(.pin($0), filing(i)) } delete: { deleting = filing(i) } }
     }
     private func filing(_ i: IndexItem) -> Filing { .init(id: i.id, title: i.summary.title, place: i.place) }
     private func ready(_ i: IndexItem) -> Bool { Changer(link: link, store: store).can(i.place) }
+    private func deletes(_ i: IndexItem) -> Bool { Changer(link: link, store: store).canDelete(i.place) }
     private func entry(_ title: String, _ second: String?, _ detail: String, _ i: IndexItem, asks: Bool) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {

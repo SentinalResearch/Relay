@@ -25,6 +25,8 @@ extension EnvironmentValues {
     @Entry public var codeStyle = CodeStyle()
     /// How big an answer is written. Smaller where it sits beside one.
     @Entry public var textSize: CGFloat = 15
+    /// Rows sit closer together, for a window where the conversation shares the room.
+    @Entry public var dense = false
 }
 
 /// Something to do with one message, shown beside its name while the pointer is over it.
@@ -219,6 +221,7 @@ public struct TurnView: View {
     var onThoughts: (() -> Void)?
     @Environment(\.codeStyle) private var style
     @Environment(\.turnActions) private var actions
+    @Environment(\.dense) private var dense
     @Environment(\.onTick) private var onTick
     @State private var hover = false
     public init(turn: Turn, live: Bool = false, showsHeader: Bool = true, focused: Bool = false, streams: Bool = false, onThoughts: (() -> Void)? = nil) {
@@ -227,7 +230,7 @@ public struct TurnView: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: dense ? 5 : 8) {
             // On a phone the bubble already says who is talking.
             if showsHeader, !(style.compact && turn.role == .user) {
                 HStack(spacing: 9) {
@@ -248,7 +251,7 @@ public struct TurnView: View {
     private var user: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(turn.attachments) { AttachmentChip(attachment: $0) }
-            let words = Text(turn.text).font(Theme.sans(15, .medium)).lineSpacing(5)
+            let words = Text(turn.text).font(Theme.sans(dense ? 14 : 15, .medium)).lineSpacing(dense ? 3 : 5)
             // A phone has no pointer to show the actions to, so they are behind a long press, where selecting would be.
             if style.compact, !actions.isEmpty {
                 words.padding(.horizontal, 15).padding(.vertical, 10).background(Theme.panel, in: .rect(cornerRadius: 12))
@@ -257,7 +260,7 @@ public struct TurnView: View {
                     #endif
                     .contextMenu { ForEach(actions.filter { $0.applies(turn) }) { a in Button(a.id) { a.run(turn) } } }
             } else {
-                words.textSelection(.enabled).padding(.horizontal, 15).padding(.vertical, 10).background(Theme.panel, in: .rect(cornerRadius: 12))
+                words.textSelection(.enabled).padding(.horizontal, dense ? 12 : 15).padding(.vertical, dense ? 7 : 10).background(Theme.panel, in: .rect(cornerRadius: dense ? 10 : 12))
             }
         }
         .frame(maxWidth: 760, alignment: .leading)
@@ -334,6 +337,7 @@ public struct AttachmentChip: View {
 public struct ToolRow: View {
     var tool: ToolCall
     @State private var open = false
+    @Environment(\.dense) private var dense
     @Environment(\.codeStyle) private var style
     public init(tool: ToolCall) { self.tool = tool }
     public var body: some View {
@@ -352,7 +356,7 @@ public struct ToolRow: View {
                     Spacer(minLength: 0)
                     Text(open ? "▾" : "▸").font(Theme.mono(9.5)).foregroundStyle(Theme.t3)
                 }
-                .padding(.vertical, style.compact ? 11 : 9).contentShape(Rectangle())
+                .padding(.vertical, style.compact ? 11 : dense ? 6 : 9).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(tool.title) \(tool.subject), \(tool.status.rawValue)")
@@ -582,6 +586,7 @@ public struct TurnList: View {
     var folds: Bool
     var onThoughts: ((Turn) -> Void)?
     @Environment(\.codeStyle) private var style
+    @Environment(\.dense) private var dense
     public init(turns: [Turn], running: Bool, focusedID: String? = nil, foundID: String? = nil, streams: Bool = false, folds: Bool = false, onThoughts: ((Turn) -> Void)? = nil) {
         self.folds = folds; self.foundID = foundID; self.streams = streams; self.turns = turns; self.running = running; self.focusedID = focusedID; self.onThoughts = onThoughts
     }
@@ -594,7 +599,7 @@ public struct TurnList: View {
     private var folded: some View {
         let last = turns.last?.id
         return ForEach(Passage.read(turns, running: running)) { p in
-            Group {
+            VStack(alignment: .leading, spacing: dense ? 2 : 26) {
                 switch p.content {
                 case .turn(let t):
                     TurnView(turn: t, live: p.isLive, showsHeader: p.isFirst, focused: focusedID == t.id, onThoughts: onThoughts.map { f in { f(t) } })
@@ -608,7 +613,7 @@ public struct TurnList: View {
                     ChecksCard(tool: t)
                 }
             }
-            .padding(.top, p.isFirst ? 12 : 0).padding(.bottom, 6)
+            .padding(.top, p.isFirst ? (dense ? 9 : 12) : 0).padding(.bottom, dense ? 2 : 6)
         }
     }
     private var printed: some View {
@@ -623,7 +628,7 @@ public struct TurnList: View {
             TurnView(turn: t, live: running && i == turns.count - 1 && t.role == .assistant, showsHeader: !follows,
                      focused: focusedID == t.id, streams: streams && style.compact, onThoughts: onThoughts.map { f in { f(t) } })
                 .background { if t.id == foundID { RoundedRectangle(cornerRadius: 10).fill(Theme.acc.opacity(0.12)).padding(-8) } }
-                .padding(.top, follows ? 0 : 12).padding(.bottom, 6)
+                .padding(.top, follows ? 0 : dense ? 9 : 12).padding(.bottom, dense ? 2 : 6)
             if SessionReducer.printedToolCall(t), !(running && i == turns.count - 1) {
                 printed
             }

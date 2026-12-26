@@ -21,13 +21,13 @@ struct PicturesPane: View {
                 Text(c.name).font(Theme.sans(15, .semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 if was != nil { DotPicker([(true, "Before"), (false, "After")], selection: $wantsBefore, size: 11.5) }
-            }.padding(.horizontal, 20).padding(.vertical, 10).frame(minHeight: 44)
+            }.padding(.horizontal, 14).padding(.vertical, 5).frame(minHeight: 34)
             if at >= 0 {
                 let s = c.steps[at]
-                picture(s, phone: c.phone).padding(.horizontal, 20).frame(maxWidth: .infinity, maxHeight: .infinity)
+                picture(s, phone: c.phone).padding(.horizontal, 14).frame(maxWidth: .infinity, maxHeight: .infinity)
                     .task(id: "\(r.id)/\(s.picture ?? "")") { image = s.picture.flatMap { NSImage(contentsOf: workspace.picture($0, run: r.id, in: id)) }; looked = true }
-                steps(c, at).padding(.horizontal, 20).padding(.top, 10)
-                facts(c).padding(.horizontal, 30).padding(.top, 10).padding(.bottom, 14)
+                steps(c, at).padding(.horizontal, 14).padding(.top, 6)
+                facts(c).padding(.horizontal, 24).padding(.top, 6).padding(.bottom, 9)
             } else { Text("This one has no pictures.").font(Theme.sans(13)).foregroundStyle(Theme.t2).frame(maxWidth: .infinity, maxHeight: .infinity) }
         }
         .onChange(of: check) { picked = nil; wantsBefore = false }.onChange(of: run.id) { picked = nil; wantsBefore = false }.onChange(of: wantsBefore) { picked = nil }
@@ -70,7 +70,7 @@ struct PicturesPane: View {
                                 Text(s.did).font(Theme.sans(13.5)).lineLimit(2).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
                                 if s.problem != nil { Image(systemName: "xmark").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.fail).accessibilityLabel("Didn’t work") }
                             }
-                            .foregroundStyle(i == at ? Theme.t1 : Theme.t2).padding(.horizontal, 10).padding(.vertical, 6).frame(minHeight: 32)
+                            .foregroundStyle(i == at ? Theme.t1 : Theme.t2).padding(.horizontal, 10).padding(.vertical, 3).frame(minHeight: 26)
                             .background(i == at ? Theme.panel : .clear, in: .rect(cornerRadius: 7)).contentShape(Rectangle())
                         }.buttonStyle(.plain).id(i).help(s.did).accessibilityAddTraits(i == at ? .isSelected : [])
                     }
@@ -83,7 +83,7 @@ struct PicturesPane: View {
     }
 
     private func facts(_ c: Check) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 6) {
             Rectangle().fill(Theme.line).frame(height: 1).padding(.horizontal, -10)
             Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 4) {
                 if !c.expect.isEmpty { GridRow { Text("Expected").foregroundStyle(Theme.t2); Text(c.expect).lineLimit(3).frame(maxWidth: .infinity, alignment: .leading) } }

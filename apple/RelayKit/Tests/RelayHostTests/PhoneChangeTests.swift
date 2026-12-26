@@ -118,4 +118,37 @@ import Testing
         #expect(again.conversations[id].map(again.summary)?.pinned == true); #expect(again.conversations[id]?.title == "Name"); #expect(again.conversations[id]?.instructions.hasSuffix("- tea") == true); #expect(again.settings.instructions.hasSuffix("- tea"))
         s.apply(.delete, to: id); #expect(s.conversations[id] == nil && s.settings.pinned.isEmpty)
     }
+
+    /// A chat can go while the Mac is out of reach, but never one that was used there since.
+    @Test func deletesWhileTheMacIsAway() async throws {
+        let box = try Sandbox(); defer { box.clean() }
+        let name = "relay-test-\(UUID().uuidString)", kept = try #require(UserDefaults(suiteName: name)); defer { kept.removePersistentDomain(forName: name) }
+        try FileManager.default.createDirectory(at: box.paths.chats, withIntermediateDirectories: true)
+        for id in ["a", "b", "c", "d"] {
+            var c = Conversation(id: id, mode: .chat, title: id); c.turns = [Turn(id: id + "1", role: .user, author: "you", blocks: [.init(id: "q", kind: .text, text: "hi")])]; c.updated = Date(timeIntervalSinceNow: -600)
+            try Disk.write(c, to: box.paths.chats.appending(path: id + ".json"))
+        }
+        let w = Workspace(engine: EngineManager(paths: box.paths, bundled: nil)); #expect(w.chats.count == 4)
+        let server = LinkServer(workspace: w, port: UInt16.random(in: 20000...45000)); server.beginPairing(); defer { _ = server }
+        var code = try #require(server.pairing); code.hosts = ["127.0.0.1"]
+        var latest = code
+        let phone = PhoneLink(deviceName: "Test phone", kept: kept) { latest = $0 }; phone.connect(code)
+        #expect(await eventually { phone.canChange && phone.conversations.count == 4 && latest != code })
+
+        // At once while connected.
+        #expect(phone.delete("a")); #expect(await eventually { w.chats["a"] == nil && phone.conversations.count == 3 })
+
+        // Later when it isn't. It is out of sight here straight away.
+        phone.disconnect()
+        #expect(!phone.canChange); #expect(phone.canDelete); #expect(phone.delete("b")); #expect(phone.delete("c"))
+        #expect(phone.conversations.map(\.id) == ["d"]); #expect(w.chats.count == 3)
+        w.chats["c"]?.updated = Date()
+
+        // The phone was closed in between, and still knows.
+        let again = PhoneLink(deviceName: "Test phone", kept: kept); again.connect(latest); defer { again.forget() }
+        #expect(await eventually { w.chats["b"] == nil && Set(again.conversations.map(\.id)) == ["c", "d"] })
+        #expect(w.chats["c"] != nil); #expect(again.failure?.contains("kept") == true)
+        #expect(await eventually { kept.dictionary(forKey: "deleteOnMac")?.isEmpty == true })
+        #expect(!FileManager.default.fileExists(atPath: box.paths.chats.appending(path: "b.json").path))
+    }
 }

@@ -41,6 +41,12 @@ public final class PhoneLink {
 
     /// Sent, but not yet confirmed. Remembers what was open at the time.
     private var unconfirmed: [String: (message: Outgoing, open: String?)] = [:]
+    /// Conversations deleted here while the Mac was out of reach, and when each was last used as far as this phone knew.
+    private var doomed: [String: Date] { didSet { kept.set(doomed.mapValues(\.timeIntervalSince1970), forKey: Self.doomedKey) } }
+    /// Those the Mac has been asked about on this connection.
+    private var toldToDelete: Set<String> = []
+    private let kept: UserDefaults
+    private static let doomedKey = "deleteOnMac"
     private let onNewCode: (PairingCode) -> Void
     private let deviceName: String
     private var channel: LinkChannel?
@@ -54,17 +60,20 @@ public final class PhoneLink {
     private var trialRequest: String?
 
     /// `onNewCode` must store the code: the Mac changes the key right after pairing.
-    public init(deviceName: String, onNewCode: @escaping (PairingCode) -> Void = { _ in }) { self.deviceName = deviceName; self.onNewCode = onNewCode }
+    public init(deviceName: String, kept: UserDefaults = .standard, onNewCode: @escaping (PairingCode) -> Void = { _ in }) {
+        self.deviceName = deviceName; self.onNewCode = onNewCode; self.kept = kept
+        doomed = (kept.dictionary(forKey: Self.doomedKey) as? [String: Double] ?? [:]).mapValues(Date.init(timeIntervalSince1970:))
+    }
 
     public func connect(_ c: PairingCode) { code = c; open() }
 
     public func forget() {
-        unconfirmed = [:]; trial = nil; trialRequest = nil; disconnect(); code = nil; status = .unpaired; state = LinkState(); conversation = nil; commands = [:]; pictures = [:]; watching = nil; clearPage()
+        doomed = [:]; unconfirmed = [:]; trial = nil; trialRequest = nil; disconnect(); code = nil; status = .unpaired; state = LinkState(); conversation = nil; commands = [:]; pictures = [:]; watching = nil; clearPage()
     }
     public func disconnect() {
         attempt += 1; retry?.cancel()
         let open = racing + [channel].compactMap { $0 }
-        channel = nil; racing = []; toldToWatch = false; wanted = []
+        channel = nil; racing = []; toldToWatch = false; wanted = []; toldToDelete = []
         open.forEach { $0.close() }
         if code != nil { status = .offline("Paused") }
         if let last = unconfirmed.values.first {
@@ -128,7 +137,7 @@ public final class PhoneLink {
         // Only a Mac that accepted the greeting sends anything.
         if status != .connected { status = .connected }
         switch u {
-        case .state(let s): state = s; tellWatching()
+        case .state(let s): state = s; tellWatching(); catchUp()
         case .rekey(let id, let key): if code != nil { code!.deviceID = id; code!.key = key; onNewCode(code!) }
         case .gone(let id): gone.insert(id); if conversation?.id == id { conversation = nil }
         case .conversation(let v): if v.id == following { conversation = v }
@@ -182,6 +191,30 @@ public final class PhoneLink {
         channel?.send(LinkRequest.follow(id))
         toldToWatch = false; tellWatching()
     }
+    // MARK: Deleting
+
+    /// What the Mac has, without what was deleted here and is only waiting for the Mac to hear of it.
+    public var conversations: [ConversationSummary] { doomed.isEmpty ? state.conversations : state.conversations.filter { doomed[$0.id] == nil } }
+    /// A Mac that is out of reach is told later, so only one with an earlier Relay can't do it.
+    public var canDelete: Bool { state.edition >= 1 }
+    @discardableResult public func delete(_ id: String) -> Bool {
+        if canChange { return send(.change(conversationID: id, .delete)) }
+        guard canDelete, let c = state.conversations.first(where: { $0.id == id }) else { failure = "Not connected to your Mac."; return false }
+        doomed[id] = c.updated
+        return true
+    }
+    /// Passes on what was deleted while the Mac was away. Anything used there since then stays.
+    private func catchUp() {
+        guard canChange else { return }
+        for (id, last) in doomed {
+            // Sessions show up a little after chats. What the Mac no longer has needs nothing more, but only once it was asked.
+            guard let c = state.conversations.first(where: { $0.id == id }) else { if toldToDelete.contains(id) { doomed[id] = nil }; continue }
+            if toldToDelete.contains(id) { continue }
+            if c.updated.timeIntervalSince(last) > 1 || c.running { doomed[id] = nil; failure = "“\(c.title)” was used on your Mac after you deleted it here, so it was kept."; continue }
+            if send(.change(conversationID: id, .delete)) { toldToDelete.insert(id) }
+        }
+    }
+
     // MARK: The browser
 
     private func clearPage() { lingering?.cancel(); page = nil; frame = nil; checks = [] }

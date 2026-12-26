@@ -8,13 +8,14 @@ struct MainView: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.openWindow) private var openWindow
     @State private var name = ""
+    @State private var full = false
 
     var body: some View {
         @Bindable var app = app
         @Bindable var workspace = workspace
         GeometryReader { g in
             HStack(spacing: 0) {
-                let side = min(400, max(280, g.size.width * 0.3))
+                let side = min(360, max(280, g.size.width * 0.3))
                 if app.home { HomeView(width: side) } else {
                     ConversationArea()
                     Rectangle().fill(Theme.line).frame(width: 1)
@@ -22,6 +23,8 @@ struct MainView: View {
                 }
             }
         }
+        .overlay(alignment: .topLeading) { WindowButtons(full: $full) }
+        .environment(\.dense, true).environment(\.textSize, 14).environment(\.fullScreen, full)
         .background(Theme.bg)
         .foregroundStyle(Theme.t1)
         .ignoresSafeArea()
@@ -94,7 +97,7 @@ struct ConversationArea: View {
     }
     private func scroll(_ c: Conversation, _ hit: String?) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
                 TurnList(turns: c.visibleTurns, running: c.running, focusedID: app.focusedTurn, foundID: hit, folds: c.mode == .code) { t in app.focusedTurn = app.focusedTurn == t.id ? nil : t.id }
                 if c.undone != nil { undone(c) }
                 else if !c.running, let last = c.turns.last, last.role != .user { checked(c); actions(c) }
@@ -110,7 +113,7 @@ struct ConversationArea: View {
             .environment(\.shownCheck, workspace.isPreviewing(c.id) ? workspace.showing[c.id].map { ($0.run, $0.check) } : nil)
             .environment(\.onEndCommand) { workspace.endCommand(c.id, $0) }
             .environment(\.onFile) { f in app.diff = workspace.changes[c.id]?.first { f.file.hasSuffix($0.file) } ?? f }
-            .padding(.horizontal, 28).padding(.top, 24).padding(.bottom, 40)
+            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 24)
             .frame(maxWidth: 1080, alignment: .leading).frame(maxWidth: .infinity)
         }
         .defaultScrollAnchor(.bottom)
@@ -241,13 +244,14 @@ struct FolderPicker: View {
 
 /// Lines the top row up on both sides of the window.
 struct TopStrip: ViewModifier {
-    func body(content: Content) -> some View { content.frame(height: 46) }
+    func body(content: Content) -> some View { content.frame(height: 36) }
 }
 
 /// The top row: home, mode and tabs.
 struct TopBar: View {
     @Environment(AppState.self) private var app
     @Environment(Workspace.self) private var workspace
+    @Environment(\.fullScreen) private var full
 
     var body: some View {
         @Bindable var app = app
@@ -272,7 +276,7 @@ struct TopBar: View {
         }
         .modifier(TopStrip())
         // Clear of the window's own buttons.
-        .padding(.leading, 84).padding(.trailing, 18)
+        .padding(.leading, full ? 14 : 82).padding(.trailing, 14)
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1).zIndex(-1) }
     }
 

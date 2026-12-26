@@ -25,7 +25,7 @@ struct PreviewPane: View {
                     tab("Pictures", shown != nil) { if shown == nil { workspace.show(.init(run: last.id, check: last.firstFailed ?? last.checks.firstIndex { !$0.steps.isEmpty } ?? 0), in: id) } }
                     Spacer()
                     if shown != nil { close }
-                }.padding(.horizontal, 20).frame(height: 38)
+                }.padding(.horizontal, 14).frame(height: 32)
                 if shown == nil { Rectangle().fill(Theme.line).frame(height: 1) }
             }
             if let shown { PicturesPane(id: id, run: shown.run, check: shown.check) } else { live }
@@ -36,35 +36,35 @@ struct PreviewPane: View {
         Button(action: go) { Text(s).font(Theme.mono(11.5)).foregroundStyle(on ? Theme.acc : Theme.t2).frame(maxHeight: .infinity).contentShape(Rectangle()) }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
     }
     private var close: some View {
-        Button { workspace.setPreviewing(id, false) } label: { Image(systemName: "xmark").font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.t2).frame(width: 16, height: 28).contentShape(Rectangle()) }.buttonStyle(.plain).help("Close the preview").accessibilityLabel("Close the preview")
+        Button { workspace.setPreviewing(id, false) } label: { Image(systemName: "xmark").font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.t2).frame(width: 16, height: 24).contentShape(Rectangle()) }.buttonStyle(.plain).help("Close the preview").accessibilityLabel("Close the preview")
     }
 
     private var live: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Button { browser.back() } label: { Image(systemName: "chevron.left").frame(width: 16, height: 28).contentShape(Rectangle()) }.disabled(!browser.canGoBack).opacity(browser.canGoBack ? 1 : 0.35).help("Back").accessibilityLabel("Back")
-                Button { browser.reload() } label: { Image(systemName: "arrow.clockwise").frame(width: 16, height: 28).contentShape(Rectangle()) }.disabled(browser.address.isEmpty).opacity(browser.address.isEmpty ? 0.35 : 1).help("Reload").accessibilityLabel("Reload")
+                Button { browser.back() } label: { Image(systemName: "chevron.left").frame(width: 16, height: 24).contentShape(Rectangle()) }.disabled(!browser.canGoBack).opacity(browser.canGoBack ? 1 : 0.35).help("Back").accessibilityLabel("Back")
+                Button { browser.reload() } label: { Image(systemName: "arrow.clockwise").frame(width: 16, height: 24).contentShape(Rectangle()) }.disabled(browser.address.isEmpty).opacity(browser.address.isEmpty ? 0.35 : 1).help("Reload").accessibilityLabel("Reload")
                 TextField("", text: $typed).textFieldStyle(.plain).font(Theme.mono(12)).hint("localhost:3000", Theme.mono(12), shown: typed.isEmpty).tint(Theme.acc).focused($typing).accessibilityLabel("Address")
                     .onSubmit { browser.go(typed); typing = false }.onExitCommand { typing = false }
-                    .padding(.horizontal, 10).frame(height: 28).background(Theme.box, in: .rect(cornerRadius: 8))
+                    .padding(.horizontal, 10).frame(height: 24).background(Theme.box, in: .rect(cornerRadius: 8))
                     .overlay { RoundedRectangle(cornerRadius: 8).stroke(typing ? Theme.acc : Theme.line) }
-                    .overlay(alignment: .bottom) { if browser.loading { ProgressView().progressViewStyle(.linear).controlSize(.mini).tint(Theme.acc).offset(y: 6) } }
+                    .overlay(alignment: .bottom) { if browser.loading { ProgressView().progressViewStyle(.linear).controlSize(.mini).tint(Theme.acc).offset(y: 5) } }
                 ChoiceMenu([(.fit, "Fit", "As wide as this pane"), (.phone, "Phone", "390 points wide"), (.desktop, "Desktop", "1280 points wide")], selection: $browser.size).help("How wide the page thinks the screen is")
                 close
             }
             .buttonStyle(.plain).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.t2)
-            .padding(.horizontal, 14).frame(height: 46)
+            .padding(.horizontal, 12).frame(height: 36)
             Rectangle().fill(Theme.line).frame(height: 1)
             page.frame(maxWidth: .infinity, maxHeight: .infinity)
             Rectangle().fill(Theme.line).frame(height: 1)
             HStack(spacing: 10) {
                 if browser.doing != nil, !browser.held { Equalizer() }
-                Text(status).font(Theme.sans(12.5)).foregroundStyle(browser.held || browser.doing != nil ? Theme.t1 : Theme.t3).lineLimit(1).truncationMode(.middle).frame(maxWidth: .infinity, alignment: .leading)
+                Text(status).font(Theme.sans(12)).foregroundStyle(browser.held || browser.doing != nil ? Theme.t1 : Theme.t3).lineLimit(1).truncationMode(.middle).frame(maxWidth: .infinity, alignment: .leading)
                 if browser.held || browser.doing != nil || workspace.conversation(id)?.running == true {
                     Button(browser.held && browser.heldBy == nil ? "Hand back" : "Take over") { if browser.heldBy != nil { browser.takeFromPhone() } else { browser.held.toggle() } }.buttonStyle(.plain).font(Theme.sans(12.5, .medium)).foregroundStyle(Theme.acc).fixedSize()
                         .help(browser.heldBy != nil ? "Use it here instead of on the phone" : browser.held ? "Let the agent use the browser again" : "Make the agent wait while you use the browser")
                 }
-            }.padding(.horizontal, 14).frame(height: 40)
+            }.padding(.horizontal, 12).frame(height: 28)
         }
         .onChange(of: browser.address, initial: true) { if !typing { typed = brief } }
         .onChange(of: typing) { typed = typing ? browser.address : brief }

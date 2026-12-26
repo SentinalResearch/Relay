@@ -167,7 +167,9 @@ extension Conversation {
         guard mode == .code else { return [] }
         return turns.flatMap(\.blocks).compactMap(\.tool).compactMap { t in
             guard t.status == .running, let s = t.shell, t.inBackground == true || t.progress?.label.isEmpty == false || t.progress?.fraction != nil else { return nil }
-            return Job(id: s, conversationID: id, command: t.summary, started: t.started ?? updated, progress: t.progress, inBackground: t.inBackground == true)
+            // Still running once its work is done, such as a dashboard's server. The finished numbers would only look stuck.
+            let done = t.inBackground == true && (t.progress?.fraction ?? 0) >= 1
+            return Job(id: s, conversationID: id, command: t.summary, started: t.started ?? updated, progress: done ? nil : t.progress, inBackground: t.inBackground == true)
         }
     }
 }

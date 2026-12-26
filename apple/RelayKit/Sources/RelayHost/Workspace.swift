@@ -40,7 +40,7 @@ public final class Workspace {
         didSet { do { try Disk.write(saved, to: engine.paths.settings("workspace")) } catch { problem = "Couldn’t save your settings: \(error.localizedDescription)" } }
     }
 
-    public private(set) var chats: [String: Conversation] = [:]
+    public internal(set) var chats: [String: Conversation] = [:]
     public internal(set) var sessions: [String: Conversation] = [:]
     /// Not yet sent, so not yet stored anywhere. Keyed by id.
     public private(set) var drafts: [String: Conversation] = [:]

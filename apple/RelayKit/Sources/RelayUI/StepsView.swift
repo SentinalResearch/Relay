@@ -5,6 +5,7 @@ import SwiftUI
 struct StepsView: View {
     var steps: [Passage.Step], running: Bool, focusedID: String?, onThoughts: ((Turn) -> Void)?
     @State private var open = false
+    @Environment(\.dense) private var dense
 
     var body: some View {
         let s = StepSummary(steps)
@@ -34,7 +35,7 @@ struct StepsView: View {
             Spacer(minLength: 0)
             Chevron(open: open)
         }
-        .padding(.vertical, 10).contentShape(Rectangle())
+        .padding(.vertical, dense ? 6 : 10).contentShape(Rectangle())
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
     }
 
@@ -46,7 +47,7 @@ struct StepsView: View {
                 let on = focusedID == t.id
                 Button { onThoughts(t) } label: {
                     HStack(spacing: 9) { Text(on ? "▾" : "▸").font(Theme.mono(9.5)).foregroundStyle(on ? Theme.acc : Theme.t3).frame(width: 12); Text("thoughts").font(Theme.mono(11.5)).foregroundStyle(on ? Theme.acc : Theme.t3) }
-                        .padding(.vertical, 5).contentShape(Rectangle())
+                        .padding(.vertical, dense ? 3 : 5).contentShape(Rectangle())
                 }.buttonStyle(.plain)
             }
         }
@@ -57,6 +58,7 @@ struct StepsView: View {
 private struct StepRow: View {
     var tool: ToolCall
     @State private var open = false
+    @Environment(\.dense) private var dense
     var body: some View {
         if tool.isEdit || tool.isCommand {
             let edits = tool.status == .done ? tool.edits : []
@@ -71,7 +73,7 @@ private struct StepRow: View {
                         else if let r = TestResult.read(tool) { TestCount(result: r) }
                         else if let e = tool.exit, e != 0 { Text("exit \(e)").font(Theme.mono(11)).foregroundStyle(Theme.fail) }
                         Chevron(open: open)
-                    }.padding(.vertical, 9).contentShape(Rectangle())
+                    }.padding(.vertical, dense ? 5 : 9).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel("\(tool.title) \(tool.subject), \(tool.isActive ? "running" : tool.wentWrong ? "failed" : "done")")
                 if open { ToolCard(tool: tool).padding(.bottom, 10) }
             }
@@ -118,7 +120,7 @@ public struct NowRow: View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 9) {
                 Equalizer(fast: fast)
-                Text(label.isEmpty ? title : label).font(Theme.sans(13, .semibold)).lineLimit(1).truncationMode(.tail).monospacedDigit().contentTransition(.numericText())
+                Text(label.isEmpty ? ToolCall.brief(title) : label).font(Theme.sans(13, .semibold)).lineLimit(1).truncationMode(.tail).monospacedDigit().contentTransition(.numericText())
                 Spacer(minLength: 6)
                 if progress?.left == nil, let since { Elapsed(since: since).layoutPriority(1) }
                 if let stop {
@@ -132,7 +134,7 @@ public struct NowRow: View {
                     if let p = progress.percent { Text(p).foregroundStyle(Theme.t1).fixedSize() }
                     if progress.left != nil { TimeLeft(progress: progress).font(Theme.sans(12)).foregroundStyle(Theme.t2) }
                     if let m = metric { HStack(spacing: 5) { Text(m.name).foregroundStyle(Theme.t3); Text(m.value).foregroundStyle(m.isBroken ? Theme.fail : Theme.t1) }.fixedSize() }
-                    if !label.isEmpty, progress.left == nil { Text(command ?? title).foregroundStyle(Theme.t3).lineLimit(1).truncationMode(.tail) }
+                    if !label.isEmpty, progress.left == nil { Text(ToolCall.brief(command ?? title)).foregroundStyle(Theme.t3).lineLimit(1).truncationMode(.tail) }
                 }.font(Theme.mono(11)).monospacedDigit()
             }
         }

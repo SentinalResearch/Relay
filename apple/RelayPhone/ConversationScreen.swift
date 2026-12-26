@@ -236,7 +236,7 @@ struct ConversationScreen: View {
             Button("Copy Last Reply", systemImage: "doc.on.doc") { copyText(c.visibleTurns.last { $0.role == .assistant }?.text ?? "") }
             Button("Export as Markdown…", systemImage: "square.and.arrow.up") { export(c) }
         }
-        Section { FilingButtons(pinned: isPinned, ready: ready) { renaming = filing(c) } pin: { change(.pin($0)) } delete: { deleting = filing(c) } }
+        Section { FilingButtons(pinned: isPinned, ready: ready, deletes: place.map(changer.canDelete) ?? false) { renaming = filing(c) } pin: { change(.pin($0)) } delete: { deleting = filing(c) } }
     }
 
     // MARK: The browser

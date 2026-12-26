@@ -67,4 +67,19 @@ import Testing
         for i in 1...5000 { r.feed("step \(i)/5000 loss \(1 / Double(i)) lr 0.001\nsome other line of output that says nothing much\n") }
         #expect(r.progress!.history.count < 160 && near(r.progress?.fraction, 1)); print("@@", ContinuousClock.now - t)
     }
+
+    @Test func aServerThatFinishedItsWorkIsJustRunning() {
+        func job(_ line: String, background: Bool) -> Job? {
+            var r = ProgressReader(); r.feed(line)
+            var t = ToolCall(name: "shell", status: .running, summary: "cd /tmp/x && uv run python serve.py"); t.shell = "s"; t.inBackground = background; t.progress = r.progress
+            return Conversation(id: "c", mode: .code, title: "", turns: [Turn(role: .assistant, author: "m", blocks: [Block(id: "b", kind: .tool, tool: t)])]).jobs.first
+        }
+        #expect(job("Epoch 2/2, loss: 6.3\n", background: true).map { $0.progress == nil } == true)
+        #expect(near(job("Epoch 1/2, loss: 6.3\n", background: true)?.progress?.fraction, 0.5))
+        #expect(near(job("Epoch 2/2, loss: 6.3\n", background: false)?.progress?.fraction, 1))
+    }
+    @Test func commandsAreShownWithoutTheirFolder() {
+        #expect(ToolCall.brief("cd /Users/me/test && uv run python serve.py") == "uv run python serve.py")
+        #expect(ToolCall.brief("cd \"/Users/me/my app\"; npm test") == "npm test" && ToolCall.brief("cd /tmp") == "cd /tmp" && ToolCall.brief("cdk deploy && ls") == "cdk deploy && ls")
+    }
 }

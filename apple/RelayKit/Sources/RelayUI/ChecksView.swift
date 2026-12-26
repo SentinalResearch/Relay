@@ -16,15 +16,16 @@ struct ChecksCard: View {
     @Environment(\.onCheck) private var open
     @Environment(\.shownCheck) private var shown
     @State private var hover: Int?
+    @Environment(\.dense) private var dense
 
     var body: some View {
         if let run = find.map({ $0(tool) }) ?? (try? JSONValue.parse(tool.input)).flatMap(CheckRun.init(asked:)) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 10) {
-                    Text(run.headline).font(Theme.sans(15, .semibold)).monospacedDigit().contentTransition(.numericText())
+                    Text(run.headline).font(Theme.sans(dense ? 14 : 15, .semibold)).monospacedDigit().contentTransition(.numericText())
                     Spacer(minLength: 8)
                     if run.took > 0 { Text(Self.time(run.took)).font(Theme.mono(11.5)).foregroundStyle(Theme.t2).monospacedDigit() }
-                }.padding(.horizontal, 14).frame(minHeight: 44)
+                }.padding(.horizontal, dense ? 12 : 14).frame(minHeight: dense ? 34 : 44)
                 ForEach(Array(run.checks.enumerated()), id: \.offset) { i, c in
                     Rectangle().fill(Theme.line).frame(height: 1)
                     row(run, i, c)
@@ -42,14 +43,14 @@ struct ChecksCard: View {
         return Button { open?(run, i) } label: {
             HStack(spacing: 11) {
                 CheckMark(state: c.state)
-                Text(c.name).font(Theme.sans(14, on || c.state == .running ? .semibold : .regular)).foregroundStyle(c.state == .waiting && (run.done > 0 || run.ended) ? Theme.t2 : Theme.t1)
+                Text(c.name).font(Theme.sans(dense ? 13 : 14, on || c.state == .running ? .semibold : .regular)).foregroundStyle(c.state == .waiting && (run.done > 0 || run.ended) ? Theme.t2 : Theme.t1)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 if c.state == .failed { Text("failed").foregroundStyle(Theme.fail) }
                 else if c.state == .passed, let t = c.took { Text(Self.time(t)).foregroundStyle(Theme.t2) }
                 else if c.state == .waiting, run.ended { Text("not run").foregroundStyle(Theme.t2) }
             }
-            .font(Theme.mono(11.5)).monospacedDigit().padding(.horizontal, 14).padding(.vertical, 9).frame(minHeight: 44)
+            .font(Theme.mono(11.5)).monospacedDigit().padding(.horizontal, dense ? 12 : 14).padding(.vertical, dense ? 5 : 9).frame(minHeight: dense ? 30 : 44)
             .background(on ? Theme.acc.opacity(0.1) : hover == i && readable ? Theme.t1.opacity(0.04) : .clear).contentShape(Rectangle())
         }
         .buttonStyle(.plain).allowsHitTesting(readable).onHover { hover = $0 ? i : hover == i ? nil : hover }

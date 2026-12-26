@@ -49,7 +49,7 @@ struct Rail: View {
             Spacer(minLength: 0)
             RailLinks()
         }
-        .buttonStyle(.plain).foregroundStyle(Theme.t2).modifier(TopStrip()).padding(.horizontal, 18)
+        .buttonStyle(.plain).foregroundStyle(Theme.t2).modifier(TopStrip()).padding(.horizontal, 14)
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
     }
 
@@ -57,7 +57,7 @@ struct Rail: View {
         let focus = c?.turns.first { $0.id == app.focusedTurn }
         let live = c?.turns.last.flatMap { $0.role == .assistant ? $0.reasoning : nil } ?? ""
         let text = focus?.reasoning ?? live
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 7) {
                 Eyebrow(focus == nil ? "Thinking" : focus?.isSummary == true ? "Summary" : "Focus")
                 if focus == nil, let c, workspace.phases[c.id] == .thinking { Equalizer() }
@@ -67,13 +67,13 @@ struct Rail: View {
             ScrollView {
                 if focus?.isSummary == true { MarkdownView(text).environment(\.textSize, 13).environment(\.codeStyle, CodeStyle(size: 11, wraps: true)).frame(maxWidth: .infinity, alignment: .leading) }
                 else { Text(text.isEmpty ? "Reasoning models project their thoughts here, live." : text)
-                    .font(Theme.mono(11)).lineSpacing(5).foregroundStyle(Theme.t2).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
+                    .font(Theme.mono(11)).lineSpacing(3).foregroundStyle(Theme.t2).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
             }
             .defaultScrollAnchor(focus == nil && c?.running == true ? .bottom : .top)
             .defaultScrollAnchor(.top, for: .alignment)
             .id(focus?.id ?? (c?.running == true ? "live" : c?.id))
         }
-        .padding(.horizontal, 18).padding(.top, 14).frame(maxHeight: .infinity, alignment: .top)
+        .padding(.horizontal, 14).padding(.top, 9).frame(maxHeight: .infinity, alignment: .top)
     }
 
     private func info(_ c: Conversation, run: Bool, changes: Bool, context: Bool, model: Bool) -> some View {
@@ -85,14 +85,14 @@ struct Rail: View {
     }
 
     private func section(_ content: some View) -> some View {
-        content.padding(.horizontal, 18).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading)
+        content.padding(.horizontal, 14).padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
     }
 
     @ViewBuilder private func changes(_ c: Conversation) -> some View {
         let list = workspace.changes[c.id] ?? []
         if !list.isEmpty {
-            section(VStack(alignment: .leading, spacing: 8) {
+            section(VStack(alignment: .leading, spacing: 4) {
                 Eyebrow("Changes · \(list.count)")
                 ScrollView {
                     VStack(spacing: 0) {
@@ -102,7 +102,7 @@ struct Rail: View {
                                     Text(f.file).font(Theme.mono(11)).lineLimit(1).truncationMode(.head).foregroundStyle(Theme.t1)
                                     Spacer(minLength: 4)
                                     Text("+\(f.additions)").foregroundStyle(Theme.acc); Text("−\(f.deletions)").foregroundStyle(Theme.fail)
-                                }.font(Theme.mono(10.5)).padding(.vertical, 4).contentShape(Rectangle())
+                                }.font(Theme.mono(10.5)).padding(.vertical, 3).contentShape(Rectangle())
                             }.buttonStyle(.plain)
                         }
                     }
@@ -118,29 +118,26 @@ struct Rail: View {
         let fill = limit > 0 ? Double(tokens) / Double(limit) : 0
         let s = c.turns.last { $0.stats != nil }?.stats
         return VStack(alignment: .leading, spacing: 0) {
-            if context { section(VStack(alignment: .leading, spacing: 11) {
-                HStack {
-                    Eyebrow("Context")
-                    Spacer()
+            if context { section(HStack(spacing: 10) {
+                    Eyebrow("Context").fixedSize()
+                    GeometryReader { g in
+                        Capsule().fill(Theme.line).overlay(alignment: .leading) { Capsule().fill(Theme.acc).frame(width: c.turns.isEmpty ? 0 : g.size.width * min(1, fill)) }
+                    }.frame(minWidth: 40).frame(height: 3).animation(Theme.ease, value: fill)
                     Text(c.turns.isEmpty ? "idle" : "\(c.mode == .chat ? "~" : "")\(shortCount(tokens))\(limit > 0 ? " of " + shortCount(limit) : "") tok")
-                        .font(Theme.mono(10)).foregroundStyle(Theme.t3)
-                }
-                GeometryReader { g in
-                    Capsule().fill(Theme.line).overlay(alignment: .leading) { Capsule().fill(Theme.acc).frame(width: c.turns.isEmpty ? 0 : g.size.width * min(1, fill)) }
-                }.frame(height: 3).animation(Theme.ease, value: fill)
+                        .font(Theme.mono(10)).foregroundStyle(Theme.t3).fixedSize()
             }) }
-            if run { section(VStack(alignment: .leading, spacing: 12) {
+            if run { section(VStack(alignment: .leading, spacing: 6) {
                 Eyebrow("Last run")
-                Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 12) {
+                Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
                     GridRow { stat("tok/s", s?.tokensPerSecond.map { String(format: "%.1f", $0) }); stat("first tok", s?.firstToken.map { String(format: "%.1fs", $0) }); stat("total", s.map { String(format: "%.1fs", $0.total) }) }
                     GridRow { stat("prompt/s", s?.promptPerSecond.map { shortCount(Int($0)) }); stat("thoughts", s.flatMap { $0.thoughtTokens > 0 ? shortCount($0.thoughtTokens) : nil }); stat("ms/tok", s?.msPerToken.map { String(Int($0)) }) }
                 }
             }) }
             if model { section(VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .top, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 6) { Eyebrow("Model"); ModelMenu(conversation: c) }.frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 3) { Eyebrow("Model"); ModelMenu(conversation: c) }.frame(maxWidth: .infinity, alignment: .leading)
                     if c.mode == .code {
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: 3) {
                             Eyebrow("Folder")
                             if c.turns.isEmpty { FolderPicker() }
                             else if let d = c.directory { Text((d as NSString).abbreviatingWithTildeInPath).font(Theme.mono(12)).lineLimit(1).truncationMode(.head).help(d) }
@@ -158,9 +155,9 @@ struct Rail: View {
         }
     }
     private func stat(_ name: String, _ value: String?) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(name.uppercased()).font(Theme.mono(9.5)).kerning(0.8).foregroundStyle(Theme.t3)
-            Text(value ?? "–").font(Theme.mono(15, .medium)).contentTransition(.numericText())
+        VStack(alignment: .leading, spacing: 1) {
+            Text(name.uppercased()).font(Theme.mono(9)).kerning(0.6).foregroundStyle(Theme.t3)
+            Text(value ?? "–").font(Theme.mono(13, .medium)).contentTransition(.numericText())
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -285,21 +282,24 @@ struct Composer: View {
         let ready = !text.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || app.attachments[id]?.isEmpty == false
         VStack(alignment: .leading, spacing: 0) {
         BoxTop(conversation: conversation, room: room)
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 5) {
             if let s = app.said { Text(s).font(Theme.sans(12.5)).foregroundStyle(Theme.t2).fixedSize(horizontal: false, vertical: true) }
             if let files = app.attachments[id], !files.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(files) { f in AttachmentChip(attachment: f) { app.attachments[id]?.removeAll { $0.id == f.id } } } } }
             }
             ZStack(alignment: .topLeading) {
                 // Sizes the editor to its text, up to a point. The start is enough to reach that point.
-                Text(text.wrappedValue.prefix(2000) + " ").font(Theme.sans(15)).lineSpacing(4).padding(.vertical, 2).frame(maxWidth: .infinity, alignment: .leading).opacity(0).accessibilityHidden(true)
+                Text(text.wrappedValue.prefix(2000) + " ").font(Theme.sans(14)).lineSpacing(3).padding(.vertical, 2).frame(maxWidth: .infinity, alignment: .leading).opacity(0).accessibilityHidden(true)
                 if text.wrappedValue.isEmpty {
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(conversation.running ? "Steer it, or line up what’s next" : conversation.mode == .chat ? "Ask anything…" : "What should it do?").font(Theme.sans(15))
-                        if !conversation.running { Text(conversation.mode == .code && conversation.directory != nil ? "/ for commands, @ for files" : "/ for commands").font(Theme.mono(10)) }
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(conversation.running ? "Steer it, or line up what’s next" : conversation.mode == .chat ? "Ask anything…" : "What should it do?").font(Theme.sans(14)).fixedSize()
+                        if !conversation.running {
+                            let files = conversation.mode == .code && conversation.directory != nil
+                            ViewThatFits(in: .horizontal) { Text(files ? "/ for commands, @ for files" : "/ for commands"); Text(files ? "/ or @ for more" : "/ for more"); Color.clear.frame(width: 0, height: 0) }.font(Theme.mono(10)).lineLimit(1)
+                        }
                     }.foregroundStyle(Theme.t3).padding(.vertical, 2).allowsHitTesting(false)
                 }
-                TextEditor(text: text).font(Theme.sans(15)).lineSpacing(4).scrollContentBackground(.hidden).padding(.horizontal, -5).padding(.vertical, 2)
+                TextEditor(text: text).font(Theme.sans(14)).lineSpacing(3).scrollContentBackground(.hidden).padding(.horizontal, -5).padding(.vertical, 2)
                     .focused($focused).tint(Theme.acc).accessibilityLabel("Message")
                     .onKeyPress(keys: [.return]) { k in
                         // Return also confirms a word being composed in Japanese, Chinese and others.
@@ -326,15 +326,15 @@ struct Composer: View {
                         if !Task.isCancelled { files = found; chosen = 0 }
                     }
             }
-            .frame(minHeight: 46, maxHeight: 180).fixedSize(horizontal: false, vertical: true)
+            .frame(minHeight: 22, maxHeight: 180).fixedSize(horizontal: false, vertical: true)
             buttons(ready)
         }
-        .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 8)
+        .padding(.horizontal, 12).padding(.top, 9).padding(.bottom, 6)
         }
-        .background(Theme.box).clipShape(.rect(cornerRadius: 14))
-        .overlay { RoundedRectangle(cornerRadius: 14).stroke(focused && ready ? Theme.acc : Theme.line) }
+        .background(Theme.box).clipShape(.rect(cornerRadius: 12))
+        .overlay { RoundedRectangle(cornerRadius: 12).stroke(focused && ready ? Theme.acc : Theme.line) }
         .suggesting(list, chosen: chosen) { pick($0) }
-        .padding(.horizontal, 14).padding(.bottom, 14)
+        .padding(.horizontal, 10).padding(.top, 2).padding(.bottom, 10)
         .onChange(of: app.focusComposer) { focused = true }
         // The box can't take the cursor until it is on screen. Asked any sooner, macOS gives it to the first button instead.
         .task { try? await Task.sleep(for: .milliseconds(50)); focused = true }
@@ -345,9 +345,9 @@ struct Composer: View {
     private func buttons(_ ready: Bool) -> some View {
         let id = conversation.id
         return HStack(spacing: 12) {
-            Button { picking = true } label: { Image(systemName: "paperclip").font(.system(size: 13)).frame(width: 18, height: 32).contentShape(Rectangle()) }.help("Attach files").accessibilityLabel("Attach files")
+            Button { picking = true } label: { Image(systemName: "paperclip").font(.system(size: 13)).frame(width: 18, height: 26).contentShape(Rectangle()) }.help("Attach files").accessibilityLabel("Attach files")
             if conversation.mode == .chat {
-                Button { instructions = true } label: { Image(systemName: "text.quote").font(.system(size: 13)).foregroundStyle(conversation.instructions.isEmpty ? Theme.t3 : Theme.acc).frame(width: 18, height: 32).contentShape(Rectangle()) }
+                Button { instructions = true } label: { Image(systemName: "text.quote").font(.system(size: 13)).foregroundStyle(conversation.instructions.isEmpty ? Theme.t3 : Theme.acc).frame(width: 18, height: 26).contentShape(Rectangle()) }
                     .help("Instructions for this chat").accessibilityLabel("Instructions for this chat")
                     .popover(isPresented: $instructions) { InstructionsEditor(id: id, text: conversation.instructions) }
             }
@@ -364,8 +364,8 @@ struct Composer: View {
             }
             Spacer(minLength: 0)
             Button { app.send() } label: {
-                Image(systemName: "arrow.up").font(.system(size: 14, weight: .semibold)).foregroundStyle(ready ? .white : Theme.t3)
-                    .frame(width: 32, height: 32).background(ready ? Theme.acc : Theme.panel, in: .rect(cornerRadius: 10)).contentShape(Rectangle())
+                Image(systemName: "arrow.up").font(.system(size: 12, weight: .semibold)).foregroundStyle(ready ? .white : Theme.t3)
+                    .frame(width: 26, height: 26).background(ready ? Theme.acc : Theme.panel, in: .rect(cornerRadius: 8)).contentShape(Rectangle())
             }.help("Send").accessibilityLabel("Send").animation(.easeOut(duration: 0.2), value: ready)
         }.buttonStyle(.plain).foregroundStyle(Theme.t3)
     }
@@ -396,7 +396,7 @@ struct ChoiceMenu<Value: Hashable>: View {
             HStack(spacing: 5) {
                 Circle().fill(Theme.acc).frame(width: 6, height: 6)
                 Text(name).font(Theme.mono(10.5)).foregroundStyle(Theme.t1).lineLimit(1)
-            }.frame(minHeight: 32).contentShape(Rectangle())
+            }.frame(minHeight: 26).contentShape(Rectangle())
         }
         .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
     }
@@ -413,14 +413,14 @@ private struct BoxTop: View {
         let kept = c.jobs.filter(\.inBackground), others = workspace.jobs.filter { $0.conversationID != c.id }
         VStack(alignment: .leading, spacing: 0) {
             if working || !kept.isEmpty || !others.isEmpty {
-                VStack(alignment: .leading, spacing: 11) {
+                VStack(alignment: .leading, spacing: 6) {
                     if working { now(asks.isEmpty ? questions.isEmpty ? nil : questions.count > 1 ? "\(questions.count) questions for you" : "Has a question" : asks.count > 1 ? "\(asks.count) need your OK" : "Needs your OK") }
                     ForEach(kept.prefix(2)) { j in NowRow(j.command, command: j.command, progress: j.progress, since: j.started) { workspace.endCommand(c.id, j.id) } }
                     ForEach(others.prefix(2)) { j in ElsewhereRow(title: workspace.conversation(j.conversationID)?.title ?? j.command, job: j) { app.show(j.conversationID) } }
                     let unseen = max(0, kept.count - 2) + max(0, others.count - 2)
                     if unseen > 0 { Text("and \(unseen) more").font(Theme.sans(12)).foregroundStyle(Theme.t3) }
                 }
-                .padding(.horizontal, 14).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading).background(Theme.panel)
+                .padding(.horizontal, 12).padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading).background(Theme.panel)
                 .overlay(alignment: .bottom) { line }
             }
             if !asks.isEmpty || !questions.isEmpty {
@@ -495,7 +495,7 @@ private struct LinedUp: View {
                 Button("remove", action: drop)
             }.buttonStyle(.plain).font(Theme.mono(10.5)).foregroundStyle(Theme.t3)
         }
-        .padding(.horizontal, 14).padding(.vertical, 9)
+        .padding(.horizontal, 12).padding(.vertical, 6)
         .accessibilityElement(children: .contain)
     }
 }

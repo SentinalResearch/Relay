@@ -169,6 +169,13 @@ final class AppState {
         else if home { NSApp.keyWindow?.performClose(nil) }
         else if let id = workspace.activeID(mode) { workspace.closeTab(id) }
     }
+    func delete(_ c: Conversation) {
+        let a = NSAlert()
+        a.messageText = "Delete “\(c.title)”?"
+        a.informativeText = c.mode == .code ? "This can’t be undone. Files the agent changed stay as they are." : "This can’t be undone."
+        a.addButton(withTitle: "Delete").hasDestructiveAction = true; a.addButton(withTitle: "Cancel")
+        if a.runModal() == .alertFirstButtonReturn { Task { await workspace.delete(c.id) } }
+    }
     func export(_ c: Conversation) {
         let p = NSSavePanel()
         p.allowedContentTypes = [.init(filenameExtension: "md") ?? .plainText]
@@ -335,5 +342,8 @@ struct ConversationMenu: View {
             Button("Summarise to Free Up Context") { w.summarise(c.id) }.disabled(c.running || empty || c.undone != nil)
             if let d = c.directory { Button("Show Folder in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: d)]) } }
         }
+        Divider()
+        // A session that was never opened has no messages here yet, but it can still go.
+        Button("Delete…") { if let c { app.delete(c) } }.disabled(c.map { w.chats[$0.id] == nil && w.sessions[$0.id] == nil } ?? true)
     }
 }

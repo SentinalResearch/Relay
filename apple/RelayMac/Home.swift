@@ -259,15 +259,15 @@ struct HomeRail: View {
                 HStack(spacing: 7) { RelayMark(size: 12); Text("Relay").font(Theme.sans(15, .bold)).kerning(-0.5) }.lineLimit(1).fixedSize().accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 RailLinks()
-            }.modifier(TopStrip()).padding(.horizontal, 18)
+            }.modifier(TopStrip()).padding(.horizontal, 14)
             line
             TextField("", text: Bindable(app).query).textFieldStyle(.plain).font(Theme.sans(14)).hint("Search projects and chats", Theme.sans(14), shown: query.isEmpty).tint(Theme.acc).focused($searching)
-                .accessibilityLabel("Search projects and chats").onExitCommand { app.query = ""; app.focusComposer += 1 }.padding(.horizontal, 18).frame(height: 46)
+                .accessibilityLabel("Search projects and chats").onExitCommand { app.query = ""; app.focusComposer += 1 }.padding(.horizontal, 14).frame(height: 36)
             section("Projects", "Open folder", app.openFolder) {
                 if projects.isEmpty, !loading { note(query.isEmpty ? "Open a folder to start your first project." : "No matches.") }
                 ForEach(projects) { ProjectRow(project: $0) }
                 if case .failed = engine.state { note("The engine isn’t running, so older sessions can’t be listed. Open Health to see why.") }
-                else if loading { HStack(spacing: 8) { Equalizer(); Text("Finding your sessions").font(Theme.sans(13)).foregroundStyle(Theme.t2) }.padding(.horizontal, 18).padding(.vertical, 8) }
+                else if loading { HStack(spacing: 8) { Equalizer(); Text("Finding your sessions").font(Theme.sans(13)).foregroundStyle(Theme.t2) }.padding(.horizontal, 14).padding(.vertical, 8) }
             }
             section("Chats", "New chat", { app.startNew(.chat) }) {
                 if chats.isEmpty { note(query.isEmpty ? "Your chats are kept here, on this Mac." : "No matches.") }
@@ -282,7 +282,7 @@ struct HomeRail: View {
     /// Sessions live in the engine, so they appear a few seconds after Relay opens.
     private var loading: Bool { if case .failed = engine.state { false } else { engine.state != .ready } }
     private var line: some View { Rectangle().fill(Theme.line).frame(height: 1) }
-    private func note(_ s: String) -> some View { Text(s).font(Theme.sans(13)).foregroundStyle(Theme.t3).padding(.horizontal, 18).padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading) }
+    private func note(_ s: String) -> some View { Text(s).font(Theme.sans(13)).foregroundStyle(Theme.t3).padding(.horizontal, 14).padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading) }
     private func section(_ title: String, _ action: String, _ run: @escaping () -> Void, @ViewBuilder _ rows: () -> some View) -> some View {
         VStack(spacing: 0) {
             line
@@ -290,7 +290,7 @@ struct HomeRail: View {
                 Eyebrow(title, size: 10.5).accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button(action: run) { Text(action).font(Theme.mono(11.5)).foregroundStyle(Theme.t2).frame(height: 30).contentShape(Rectangle()) }.buttonStyle(.plain)
-            }.padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 4)
+            }.padding(.horizontal, 14).padding(.top, 4).padding(.bottom, 0)
             ScrollView { LazyVStack(alignment: .leading, spacing: 0, content: rows).padding(.bottom, 10) }
         }.frame(maxHeight: .infinity)
     }
@@ -311,7 +311,7 @@ private struct RowLabel<Detail: View>: View {
             }
             detail.font(Theme.mono(11)).foregroundStyle(Theme.t3).lineLimit(1)
         }
-        .padding(.leading, hover ? 24 : 18).padding(.trailing, 18).padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+        .padding(.leading, hover ? 20 : 14).padding(.trailing, 14).padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
         .onHover { h in withAnimation(.easeOut(duration: 0.2)) { hover = h } }
     }
 }
@@ -361,7 +361,7 @@ private struct ProjectRow: View {
             }.help((project.id as NSString).abbreviatingWithTildeInPath)
             if n > 1 {
                 Button { withAnimation(Theme.ease) { open.toggle() } } label: {
-                    Text(open ? "▾ hide sessions" : "▸ show sessions").font(Theme.mono(11)).foregroundStyle(Theme.t2).padding(.horizontal, 18).padding(.bottom, 8).contentShape(Rectangle())
+                    Text(open ? "▾ hide sessions" : "▸ show sessions").font(Theme.mono(11)).foregroundStyle(Theme.t2).padding(.horizontal, 14).padding(.bottom, 6).contentShape(Rectangle())
                 }.accessibilityLabel("\(open ? "Hide" : "Show") sessions in \(project.name)")
                 if open { ForEach(project.sessions) { ChatRow(chat: $0).padding(.leading, 14) } }
             }

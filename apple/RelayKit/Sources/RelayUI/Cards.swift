@@ -38,6 +38,7 @@ public struct ToolCard: View {
     @Environment(\.codeStyle) private var style
     @Environment(\.onFile) private var onFile
     @Environment(\.onEndCommand) private var onEnd
+    @Environment(\.dense) private var dense
     public init(tool: ToolCall) { self.tool = tool }
 
     public var body: some View {
@@ -58,13 +59,13 @@ public struct ToolCard: View {
                 PlusMinus(add: f.additions, gone: f.deletions)
                 Spacer(minLength: 8)
                 if let onFile { Button("open") { onFile(f) }.buttonStyle(.plain).font(Theme.mono(10.5)).foregroundStyle(Theme.t3) }
-            }.padding(.horizontal, 12).padding(.vertical, 9)
+            }.padding(.horizontal, 12).padding(.vertical, dense ? 6 : 9)
             if !all.isEmpty {
                 Rectangle().fill(Theme.line).frame(height: 1)
                 DiffLines(lines: open ? Array(all.prefix(400)) : short)
                 if all.count > short.count {
                     Button { withAnimation(Theme.ease) { open.toggle() } } label: {
-                        Text(open ? "Show less" : "Show all \(all.count) lines").font(Theme.mono(10.5)).foregroundStyle(Theme.t3).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, style.compact ? 12 : 7).contentShape(Rectangle())
+                        Text(open ? "Show less" : "Show all \(all.count) lines").font(Theme.mono(10.5)).foregroundStyle(Theme.t3).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, style.compact ? 12 : dense ? 5 : 7).contentShape(Rectangle())
                     }.buttonStyle(.plain).overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
                 }
             }
@@ -89,12 +90,12 @@ public struct ToolCard: View {
                     Group {
                         if running { Equalizer() } else { Image(systemName: tool.wentWrong ? "xmark" : "checkmark").foregroundStyle(tool.wentWrong ? Theme.fail : Theme.acc) }
                     }.font(.system(size: 9, weight: .bold)).frame(width: 12)
-                    Text(tool.summary).font(Theme.mono(12, .medium)).lineLimit(open ? nil : 1).truncationMode(.tail).multilineTextAlignment(.leading)
+                    Text(open ? tool.summary : ToolCall.brief(tool.summary)).font(Theme.mono(12, .medium)).lineLimit(open ? nil : 1).truncationMode(.tail).multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
                     if running, tool.inBackground == true, !style.compact { Text("in the background").font(Theme.sans(12)).foregroundStyle(Theme.t3).lineLimit(1).fixedSize() }
                     if running, let s = tool.started { Elapsed(since: s) }
                     else if tests == nil, let e = tool.exit, e != 0 { Text("exit \(e)").font(Theme.mono(11)).foregroundStyle(Theme.fail) }
-                }.padding(.horizontal, 12).padding(.vertical, 9).contentShape(Rectangle())
+                }.padding(.horizontal, 12).padding(.vertical, dense ? 6 : 9).contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityLabel("Command \(tool.summary), \(running ? "running" : tool.wentWrong ? "failed" : "done")")
             if tests == nil, let p = tool.progress, running || !p.metrics.isEmpty { ProgressPart(progress: p, running: running) }
             if let tests { TestBar(result: tests).padding(.horizontal, 12).padding(.bottom, 10) }
@@ -107,17 +108,17 @@ public struct ToolCard: View {
                 Rectangle().fill(Theme.line).frame(height: 1)
                 ScrollView(.vertical) {
                     Text(tail.joined(separator: "\n")).font(Theme.mono(11)).lineSpacing(3).foregroundStyle(tool.status == .failed ? Theme.fail : Theme.t2)
-                        .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 9)
+                        .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, dense ? 6 : 9)
                 }.frame(maxHeight: 260).fixedSize(horizontal: false, vertical: true).defaultScrollAnchor(running ? .bottom : .top).background { Rectangle().fill(Theme.panel) }
             }
             if running, tool.inBackground == true, let s = tool.shell, let onEnd {
                 Button { onEnd(s) } label: {
-                    Text("Stop this command").font(Theme.mono(10.5)).foregroundStyle(Theme.t3).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, style.compact ? 12 : 7).contentShape(Rectangle())
+                    Text("Stop this command").font(Theme.mono(10.5)).foregroundStyle(Theme.t3).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, style.compact ? 12 : dense ? 5 : 7).contentShape(Rectangle())
                 }.buttonStyle(.plain).overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
             }
             if !open, !running, !quiet, lines.count > 6 {
                 Button { withAnimation(Theme.ease) { open = true } } label: {
-                    Text("Show all \(lines.count) lines").font(Theme.mono(10.5)).foregroundStyle(Theme.t3).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, style.compact ? 12 : 7).contentShape(Rectangle())
+                    Text("Show all \(lines.count) lines").font(Theme.mono(10.5)).foregroundStyle(Theme.t3).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, style.compact ? 12 : dense ? 5 : 7).contentShape(Rectangle())
                 }.buttonStyle(.plain).overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
             }
         }

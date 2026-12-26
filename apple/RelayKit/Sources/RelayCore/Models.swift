@@ -59,8 +59,13 @@ public struct ToolCall: Codable, Hashable, Sendable {
     public var isBrowsing: Bool { name.hasPrefix("page_") }
     /// Its name and what it was for, as shown to a person. The browser's steps only know a number until they are done.
     public var title: String { isBrowsing ? String(name.dropFirst(5)) : name }
+    /// A command without the step into its folder, which would push what it does out of sight.
+    public static func brief(_ command: String) -> String {
+        let s = command.replacing(#/^\s*cd\s+(?:"[^"]*"|'[^']*'|[^\s;&|]+)\s*(?:&&|;)\s*/#, with: "")
+        return s.isEmpty ? command : s
+    }
     public var subject: String {
-        guard isBrowsing, name != "page_open" else { return summary }
+        guard isBrowsing, name != "page_open" else { return isCommand ? Self.brief(summary) : summary }
         if ["page_click", "page_type"].contains(name) { 
             let said = output.prefix { $0 != "\n" }
             guard let a = said.firstIndex(of: "\u{201C}"), let b = said[a...].firstIndex(of: "\u{201D}") else { return "" }
