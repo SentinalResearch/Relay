@@ -139,3 +139,8 @@ Relay — by design.
 - A modern browser (Safari, Chrome, Firefox)
 - [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) for real
   models — optional
+
+## License
+
+[MIT](LICENSE). The Mac app includes the OpenCode engine, which has its own
+[MIT license](apple/THIRD_PARTY_NOTICES.txt).
