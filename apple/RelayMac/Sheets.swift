@@ -4,6 +4,15 @@ import RelayHost
 import RelayUI
 import SwiftUI
 
+extension View {
+    /// Where the keyboard starts in a sheet. Otherwise macOS picks the first button and rings it before anyone has pressed Tab.
+    func startsFocus() -> some View { modifier(StartsFocus()) }
+}
+private struct StartsFocus: ViewModifier {
+    @FocusState private var here: Bool
+    func body(content: Content) -> some View { content.focusable().focusEffectDisabled().focused($here).defaultFocus($here, true) }
+}
+
 /// Shared frame for Settings, Health and Phone.
 struct SheetFrame<Content: View>: View {
     @Environment(\.dismiss) private var dismiss
@@ -16,7 +25,7 @@ struct SheetFrame<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    (Text(title) + Text(".").foregroundStyle(Theme.acc)).font(Theme.sans(26, .bold)).kerning(-1)
+                    (Text(title) + Text(".").foregroundStyle(Theme.acc)).font(Theme.sans(26, .bold)).kerning(-1).startsFocus()
                     Text(subtitle).font(Theme.sans(13)).foregroundStyle(Theme.t2).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()

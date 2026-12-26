@@ -29,7 +29,7 @@ struct Rail: View {
         .sheet(item: Bindable(app).diff) { d in
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(d.file).font(Theme.mono(12, .medium)).textSelection(.enabled)
+                    Text(d.file).font(Theme.mono(12, .medium)).textSelection(.enabled).startsFocus()
                     Spacer()
                     if let dir = c?.directory { Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: dir).appending(path: d.file)]) }.buttonStyle(SolidButton(primary: false)) }
                     Button("Done") { app.diff = nil }.buttonStyle(SolidButton()).keyboardShortcut(.defaultAction)

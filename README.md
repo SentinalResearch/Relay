@@ -106,12 +106,12 @@ Needs an Apple silicon Mac on macOS 15 (iPhone on iOS 18), Xcode, and
 
 ```sh
 apple/scripts/fetch-engine.sh   # OpenCode, checked against a pinned checksum
-apple/scripts/make-dmg.sh       # apple/build/Relay-1.0.0.dmg
+apple/scripts/make-dmg.sh       # apple/build/Relay-1.0.1.dmg
 ```
 
 GitHub builds the same installer. To publish a new version, change
 `MARKETING_VERSION` in `apple/project.yml` and push a matching tag, such as
-`v1.0.1`. Ready-made installers are under
+`v1.0.2`. Ready-made installers are under
 [Releases](https://github.com/SentinalResearch/Relay/releases).
 
 To work on it, run `xcodegen` in `apple/` and open `Relay.xcodeproj`. Tests:

@@ -1,5 +1,9 @@
 Relay for Mac: chat with your local models, and an agent that works in your folders.
 
+**New in 1.0.1**
+- Settings, Health, Phone and the file changes window no longer open with a blue ring around a button. Tab still moves between the buttons.
+- The source now includes Relay's MIT license.
+
 **You need** a Mac with Apple silicon and macOS 15 or later.
 
 **To install**

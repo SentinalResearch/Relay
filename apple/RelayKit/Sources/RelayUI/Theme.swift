@@ -139,6 +139,9 @@ public struct SolidButton: ButtonStyle {
             .overlay { if !primary { RoundedRectangle(cornerRadius: 8).stroke(configuration.isPressed ? Theme.acc : Theme.line) } }
             .opacity(enabled ? 1 : 0.4)
             .contentShape(Rectangle())
+            #if os(macOS)
+            .contentShape(.focusEffect, .rect(cornerRadius: 8))
+            #endif
     }
 }
 
