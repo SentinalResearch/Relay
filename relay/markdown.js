@@ -71,8 +71,8 @@
     const isDivider = (s) =>
       s.includes("|") && rawCells(s).length > 0 &&
       rawCells(s).every((c) => /^:?-{2,}:?$/.test(c));
-    const tableRow = (s, tag) =>
-      `<tr>${rawCells(s).map((c) => `<${tag}>${inline(c)}</${tag}>`).join("")}</tr>`;
+    const tableRow = (s, tag, aligns) =>
+      `<tr>${rawCells(s).map((c, k) => `<${tag}${aligns[k] ? ` style="text-align:${aligns[k]}"` : ""}>${inline(c)}</${tag}>`).join("")}</tr>`;
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
@@ -116,7 +116,7 @@
           "</tr></thead><tbody>";
         let j = i + 2;
         for (; j < lines.length && lines[j].includes("|") && !isDivider(lines[j]); j++) {
-          html += tableRow(lines[j], "td");
+          html += tableRow(lines[j], "td", aligns);
         }
         html += "</tbody></table>";
         out.push(html);
